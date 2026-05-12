@@ -1,0 +1,23 @@
+name: 5 Hour Image Loop Stream
+
+on:
+  workflow_dispatch:
+
+jobs:
+  image-stream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Run Image Stream
+        run: |
+          ffmpeg -loop 1 -i "image.jpg" -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 \
+          -c:v libx264 -preset veryfast -b:v 2500k -maxrate 2500k -bufsize 5000k \
+          -pix_fmt yuv420p -g 60 -t 05:00:00 -c:a aac -b:a 128k -shortest \
+          -f flv "rtmp://a.rtmp.youtube.com/live2/${{ secrets.STREAM_KEY }}"
